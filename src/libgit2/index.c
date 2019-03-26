@@ -32,9 +32,6 @@ static int index_apply_to_wd_diff(git_index *index, int action, const git_strarr
 				  unsigned int flags,
 				  git_index_matched_path_cb cb, void *payload);
 
-bool git_index_disable_checksum_verification = false;
-bool git_index_disable_path_validation = false;
-
 static const size_t INDEX_HEADER_SIZE = 12;
 
 static const unsigned int INDEX_VERSION_NUMBER_DEFAULT = 2;
@@ -124,6 +121,8 @@ struct reuc_entry_internal {
 };
 
 bool git_index__enforce_unsaved_safety = false;
+bool git_index__disable_checksum_verification = false;
+bool git_index__disable_filepath_validation = false;
 
 /* local declarations */
 static int read_extension(size_t *read_len, git_index *index, size_t checksum_size, const char *buffer, size_t buffer_size);
@@ -2657,7 +2656,7 @@ static int read_entry(
 
   if (index_entry_create(
           out, INDEX_OWNER(index), entry.path, NULL,
-          git_index_disable_path_validation ? 0 : GIT_PATH_REJECT_INDEX_DEFAULTS) < 0) {
+          git_index__disable_filepath_validation ? 0 : GIT_PATH_REJECT_INDEX_DEFAULTS) < 0) {
     git__free(tmp_path);
 		return -1;
   }
@@ -2756,7 +2755,7 @@ static int parse_index(git_index *index, const char *buffer, size_t buffer_size)
 	 * Precalculate the hash of the files's contents -- we'll match
 	 * it to the provided checksum in the footer.
 	 */
-	if (!git_index_disable_checksum_verification) {
+	if (!git_index__disable_checksum_verification) {
 		git_hash_buf(checksum, buffer, buffer_size - checksum_size,
 			git_oid_algorithm(index->oid_type));
 	}
@@ -2831,7 +2830,7 @@ static int parse_index(git_index *index, const char *buffer, size_t buffer_size)
 	 * Note: checksum may be 0 if the index was written by a client
 	 * where index.skipHash was set to true.
 	 */
-	if (!git_index_disable_checksum_verification) {
+	if (!git_index__disable_checksum_verification) {
 		if (memcmp(zero_checksum, buffer, checksum_size) != 0 &&
 		    memcmp(checksum, buffer, checksum_size) != 0) {
 			error = index_error_invalid(
