@@ -175,7 +175,7 @@ typedef enum {
 	/** Change the way the result of git_diff_notify_cb is interpreted.
    *  See comments above git_diff_notify_cb.
    */
-	GIT_DIFF_EXEMPLARS = (1u << 31)
+	GIT_DIFF_EXEMPLARS = (1 << 31)
 } git_diff_option_t;
 
 /**
@@ -337,7 +337,7 @@ typedef struct {
 
 enum {
   GIT_DIFF_DELTA_DO_NOT_INSERT = 1,
-  GIT_DIFF_DELTA_SKIP_TYPE = 2,
+  GIT_DIFF_DELTA_SKIP_TYPE = 2
 };
 
 /**
