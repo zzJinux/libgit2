@@ -372,6 +372,18 @@ GIT_EXTERN(int) git_index_set_version(git_index *index, unsigned int version);
  */
 GIT_EXTERN(int) git_index_read(git_index *index, int force);
 
+GIT_EXTERN(int) git_index_read_ex(git_index *index, int force, int* read);
+
+/*
+ * Test if the given index time is newer than the given existing index entry.
+ * If the timestamps are exactly equivalent, then the given index time is
+ * considered "racily newer" than the existing index entry.
+ */
+GIT_EXTERN(int) git_index_entry_newer_than_index(
+	const git_index_entry *entry, git_index *index);
+
+GIT_EXTERN(int) git_index_is_case_sensitive(const git_index *index);
+
 /**
  * Write an existing index object from memory back to disk
  * using an atomic file lock.

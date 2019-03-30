@@ -100,7 +100,7 @@ GIT_INLINE(bool) git_index_time_eq(const git_index_time *one, const git_index_ti
  * If the timestamps are exactly equivalent, then the given index time is
  * considered "racily newer" than the existing index entry.
  */
-GIT_INLINE(bool) git_index_entry_newer_than_index(
+GIT_INLINE(bool) git_index_entry_newer_than_index_(
 	const git_index_entry *entry, git_index *index)
 {
 	/* If we never read the index, we can't have this race either */
