@@ -72,7 +72,33 @@ int git_oid__fromstrp(git_oid *out, const char *str, git_oid_t type)
 
 int git_oid__fromstr(git_oid *out, const char *str, git_oid_t type)
 {
-	return git_oid__fromstrn(out, str, git_oid_hexsize(type), type);
+	size_t size;
+	int mask = 0, v;
+	unsigned char *oid, *end;
+
+	GIT_ASSERT_ARG(out);
+	GIT_ASSERT_ARG(str);
+
+	if (!(size = git_oid_size(type)))
+		return oid_error_invalid("unknown type");
+
+#ifdef GIT_EXPERIMENTAL_SHA256
+	out->type = type;
+#endif
+	oid = out->id;
+	end = oid + size;
+
+	do {
+		v = git__fromhex(str[0]) << 4 | git__fromhex(str[1]);
+		mask |= v;
+		*oid++ = (unsigned char)v;
+		str += 2;
+	} while (oid != end);
+
+	if (mask < 0)
+		return oid_error_invalid("contains invalid characters");
+
+	return 0;
 }
 
 #ifdef GIT_EXPERIMENTAL_SHA256
@@ -110,7 +136,7 @@ int git_oid_fromstrp(git_oid *out, const char *str)
 
 int git_oid_fromstr(git_oid *out, const char *str)
 {
-	return git_oid__fromstrn(out, str, GIT_OID_SHA1_HEXSIZE, GIT_OID_SHA1);
+	return git_oid__fromstr(out, str, GIT_OID_SHA1);
 }
 #endif
 
