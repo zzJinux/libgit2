@@ -1245,8 +1245,18 @@ int git_repository_discover(
 	int across_fs,
 	const char *ceiling_dirs)
 {
+	return git_repository_discover_ex(
+		out, start_path, across_fs ? GIT_REPOSITORY_OPEN_CROSS_FS : 0,
+		ceiling_dirs);
+}
+
+int git_repository_discover_ex(
+	git_buf *out,
+	const char *start_path,
+	uint32_t flags,
+	const char *ceiling_dirs)
+{
 	struct repo_paths paths = { GIT_STR_INIT };
-	uint32_t flags = across_fs ? GIT_REPOSITORY_OPEN_CROSS_FS : 0;
 	int error;
 
 	GIT_ASSERT_ARG(start_path);
