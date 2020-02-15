@@ -1246,12 +1246,16 @@ int git_repository_discover(
 	const char *ceiling_dirs)
 {
 	return git_repository_discover_ex(
-		out, start_path, across_fs ? GIT_REPOSITORY_OPEN_CROSS_FS : 0,
+		out, NULL, NULL, NULL, start_path,
+		across_fs ? GIT_REPOSITORY_OPEN_CROSS_FS : 0,
 		ceiling_dirs);
 }
 
 int git_repository_discover_ex(
-	git_buf *out,
+	git_buf *gitdir_path,
+	git_buf *workdir_path,
+	git_buf *gitlink_path,
+	git_buf *commondir_path,
 	const char *start_path,
 	uint32_t flags,
 	const char *ceiling_dirs)
@@ -1261,8 +1265,16 @@ int git_repository_discover_ex(
 
 	GIT_ASSERT_ARG(start_path);
 
-	if ((error = find_repo(&paths, start_path, ceiling_dirs, flags)) == 0)
-		error = git_buf_fromstr(out, &paths.gitdir);
+	if ((error = find_repo(&paths, start_path, ceiling_dirs, flags)) == 0) {
+		if (gitdir_path)
+			error = git_buf_fromstr(gitdir_path, &paths.gitdir);
+		if (!error && workdir_path)
+			error = git_buf_fromstr(workdir_path, &paths.workdir);
+		if (!error && gitlink_path)
+			error = git_buf_fromstr(gitlink_path, &paths.gitlink);
+		if (!error && commondir_path)
+			error = git_buf_fromstr(commondir_path, &paths.commondir);
+	}
 
 	repo_paths_dispose(&paths);
 	return error;
