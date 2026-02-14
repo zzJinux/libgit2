@@ -22,6 +22,7 @@
 #include "object.h"
 #include "odb.h"
 #include "rand.h"
+#include "refdb.h"
 #include "refs.h"
 #include "runtime.h"
 #include "sysdir.h"
@@ -455,6 +456,10 @@ int git_libgit2_opts(int key, ...)
 				git_socket_stream__timeout = timeout;
 			}
 		}
+		break;
+
+	case GIT_OPT_DISABLE_READNG_PACKED_TAGS:
+		git_refdb__disable_reading_packed_tags = (va_arg(ap, int) != 0);
 		break;
 
 	default:

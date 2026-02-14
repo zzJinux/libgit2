@@ -17,6 +17,8 @@
 #include "reflog.h"
 #include "posix.h"
 
+bool git_refdb__disable_reading_packed_tags = false;
+
 #define DEFAULT_NESTING_LEVEL	5
 #define MAX_NESTING_LEVEL		10
 

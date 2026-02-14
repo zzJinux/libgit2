@@ -172,6 +172,11 @@ static int packed_reload(refdb_fs_backend *backend)
 		if (eol[-1] == '\r')
 			eol[-1] = '\0';
 
+		if (backend->sorted &&
+		    git_refdb__disable_reading_packed_tags &&
+		    strcmp(scan, "refs/tags/") > 0)
+			break;
+
 		if (git_sortedcache_upsert((void **)&ref, backend->refcache, scan) < 0)
 			goto parse_failed;
 		scan = eol + 1;
