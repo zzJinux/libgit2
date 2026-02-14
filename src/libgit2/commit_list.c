@@ -11,6 +11,7 @@
 #include "pool.h"
 #include "odb.h"
 #include "commit.h"
+#include "grafts.h"
 
 int git_commit_list_generation_cmp(const void *a, const void *b)
 {
@@ -176,8 +177,17 @@ int git_commit_list_parse(git_revwalk *walk, git_commit_list_node *commit)
 	if (commit->parsed)
 		return 0;
 
-	/* Let's try to use the commit graph first. */
-	git_odb__get_commit_graph_file(&cgraph_file, walk->odb);
+	/*
+	 * Let's try to use the commit graph first.
+	 *
+	 * The commit graph is incompatible with grafts and shallow
+	 * repos, as it stores the original parent relationships that
+	 * grafts are meant to override.  This matches the behavior
+	 * of C git's commit_graph_compatible().
+	 */
+	if (!walk->repo->grafts || !git_grafts_size(walk->repo->grafts))
+		if (!walk->repo->shallow_grafts || !git_grafts_size(walk->repo->shallow_grafts))
+			git_odb__get_commit_graph_file(&cgraph_file, walk->odb);
 	if (cgraph_file) {
 		git_commit_graph_entry e;
 
