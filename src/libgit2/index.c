@@ -665,9 +665,17 @@ static int compare_checksum(git_index *index)
 
 int git_index_read(git_index *index, int force)
 {
+	return git_index_read_ex(index, force, NULL);
+}
+
+int git_index_read_ex(git_index *index, int force, int *read)
+{
 	int error = 0, updated;
 	git_str buffer = GIT_STR_INIT;
 	git_futils_filestamp stamp = index->stamp;
+
+	if (read)
+		*read = 0;
 
 	if (!index->index_file_path)
 		return create_index_error(-1,
@@ -676,8 +684,12 @@ int git_index_read(git_index *index, int force)
 	index->on_disk = git_fs_path_exists(index->index_file_path);
 
 	if (!index->on_disk) {
-		if (force && (error = git_index_clear(index)) < 0)
-			return error;
+		if (force) {
+			if ((error = git_index_clear(index)) < 0)
+				return error;
+			if (read)
+				*read = 1;
+		}
 
 		index->dirty = 0;
 		return 0;
@@ -698,6 +710,9 @@ int git_index_read(git_index *index, int force)
 	error = git_futils_readbuffer(&buffer, index->index_file_path);
 	if (error < 0)
 		return error;
+
+	if (read)
+		*read = 1;
 
 	index->tree = NULL;
 	git_pool_clear(&index->tree_pool);
@@ -2849,7 +2864,11 @@ static int parse_index(git_index *index, const char *buffer, size_t buffer_size)
 		}
 	}
 
-	memcpy(index->checksum, checksum, checksum_size);
+	/* When verification is disabled, checksum[] was never computed;
+	 * use the on-disk checksum bytes (buffer) instead. */
+	memcpy(index->checksum,
+		git_index__disable_checksum_verification ? buffer : checksum,
+		checksum_size);
 
 #undef seek_forward
 

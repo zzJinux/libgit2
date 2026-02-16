@@ -2198,6 +2198,7 @@ static int index_iterator_advance(
 	int error = 0;
   git_index_entry key;
   git_str buf = GIT_STR_INIT;
+  memset(&key, 0, sizeof(key));
 
 	iter->base.flags |= GIT_ITERATOR_FIRST_ACCESS;
 
