@@ -1084,7 +1084,7 @@ static int handle_unmatched_new_item(
 			(delta_type == GIT_DELTA_IGNORED &&
 			 DIFF_FLAG_IS_SET(diff, GIT_DIFF_RECURSE_IGNORED_DIRS)) ||
 			(delta_type == GIT_DELTA_UNTRACKED &&
-			 info->new_iter->type == GIT_ITERATOR_TYPE_WORKDIR &&
+			 info->new_iter->type == GIT_ITERATOR_WORKDIR &&
 			 info->new_iter->start_len &&
 			 info->new_iter->prefixcomp(nitem->path, info->new_iter->start) < 0);
 
@@ -1307,7 +1307,7 @@ int git_diff__from_iterators(
 	while (!error && (info.oitem || info.nitem)) {
 		int cmp;
 
-		if (new_iter->type == GIT_ITERATOR_TYPE_INDEX &&
+		if (new_iter->type == GIT_ITERATOR_INDEX &&
 		    (info.nitem->flags_extended & GIT_INDEX_ENTRY_INTENT_TO_ADD)) {
 			iterator_advance(&info.nitem, info.new_iter);
 			continue;
