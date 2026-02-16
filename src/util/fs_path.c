@@ -420,7 +420,7 @@ int git_fs_path_canonicalize(git_str *path_out, const char *path, const char *ba
 		return err;
 	}
 
-	git_fs_path_trim_slashes(path_out);
+	path_trim_slashes(path_out);
 	git_fs_path_squash_slashes(path_out);
 	return 0;
 }
