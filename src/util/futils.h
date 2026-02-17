@@ -376,7 +376,7 @@ extern int git_futils_filestamp_check(
 
 /* Like git_futils_filestamp_check but doesn't update the stamp (safe without lock). */
 extern int git_futils_filestamp_check_readonly(
-	git_futils_filestamp *stamp, const char *path);
+	const git_futils_filestamp *stamp, const char *path);
 
 /**
  * Set or reset file stamp data

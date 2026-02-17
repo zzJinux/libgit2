@@ -1147,7 +1147,7 @@ int git_futils_cp_r(
 }
 
 int git_futils_filestamp_check_readonly(
-	git_futils_filestamp *stamp, const char *path)
+	const git_futils_filestamp *stamp, const char *path)
 {
 	struct stat st;
 
