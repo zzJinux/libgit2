@@ -2086,7 +2086,7 @@ void git_index_iterator_free(git_index_iterator *it)
 	if (it == NULL)
 		return;
 
-	git_index_snapshot_release(&it->snap, it->index);
+	git_index_snapshot_release(it->index);
 	git__free(it);
 }
 
@@ -3845,34 +3845,16 @@ int git_index_update_all(
 
 int git_index_snapshot_new(git_vector *snap, git_index *index)
 {
-	int error = 0;
-
 	GIT_REFCOUNT_INC(index);
-
 	git_atomic32_inc(&index->readers);
 	git_vector_sort(&index->entries);
-
-  // This assumes that when index is case sensitive, everything else is also case
-  // sensitive. I'm not sure this is true. Same thing in git_index_snapshot_release.
-  // TODO(romanp): Verify.
-  if (index->ignore_case) {
-  	error = git_vector_dup(snap, &index->entries, index->entries._cmp);
-    if (error < 0)
-      git_index_snapshot_release(snap, index);
-  } else {
-    *snap = index->entries;
-  }
-
-	return error;
+	*snap = index->entries;
+	return 0;
 }
 
-void git_index_snapshot_release(git_vector *snap, git_index *index)
+void git_index_snapshot_release(git_index *index)
 {
-	if (index->ignore_case)
-		git_vector_dispose(snap);
-
 	git_atomic32_dec(&index->readers);
-
 	git_index_free(index);
 }
 

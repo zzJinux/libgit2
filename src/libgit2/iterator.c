@@ -1972,7 +1972,7 @@ static void filesystem_iterator_free(git_iterator *i)
 	git_str_dispose(&iter->current_path);
 	git_tree_free(iter->tree);
 	if (iter->index)
-		git_index_snapshot_release(&iter->index_snapshot, iter->index);
+		git_index_snapshot_release(iter->index);
 	filesystem_iterator_clear(iter);
 }
 
@@ -2117,6 +2117,7 @@ typedef struct {
 	git_index_entry tree_entry;
 	git_str tree_buf;
 	bool skip_tree;
+	bool owns_entries;
 
   size_t end_idx;
 
@@ -2347,7 +2348,9 @@ static void index_iterator_free(git_iterator *i)
 {
 	index_iterator *iter = GIT_CONTAINER_OF(i, index_iterator, base);
 
-	git_index_snapshot_release(&iter->entries, iter->base.index);
+	if (iter->owns_entries)
+		git_vector_dispose(&iter->entries);
+	git_index_snapshot_release(iter->base.index);
 	git_str_dispose(&iter->tree_buf);
 }
 
@@ -2379,15 +2382,26 @@ int git_iterator_for_index(
 
 	iter->base.type = GIT_ITERATOR_INDEX;
 	iter->base.cb = &callbacks;
+	iter->owns_entries = false;
 
 	if ((error = iterator_init_common(&iter->base, repo, index, options)) < 0 ||
 		(error = git_index_snapshot_new(&iter->entries, index)) < 0 ||
 		(error = index_iterator_init(iter)) < 0)
 		goto on_error;
 
-	git_vector_set_cmp(&iter->entries, iterator__ignore_case(&iter->base) ?
-		git_index_entry_icmp : git_index_entry_cmp);
-	git_vector_sort(&iter->entries);
+	{
+		git_vector_cmp want_cmp = iterator__ignore_case(&iter->base) ?
+			git_index_entry_icmp : git_index_entry_cmp;
+
+		if (iter->entries._cmp != want_cmp) {
+			git_vector dup;
+			if ((error = git_vector_dup(&dup, &iter->entries, want_cmp)) < 0)
+				goto on_error;
+			iter->entries = dup;
+			iter->owns_entries = true;
+			git_vector_sort(&iter->entries);
+		}
+	}
 
 	*out = &iter->base;
 	return 0;
