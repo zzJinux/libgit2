@@ -912,6 +912,12 @@ size_t git_index_entrycount(const git_index *index)
 	return index->entries.length;
 }
 
+const git_index_entry *git_index_get_byindex_no_sort(
+	git_index *index, size_t n)
+{
+	return index->entries.contents[n];
+}
+
 const git_index_entry *git_index_get_byindex(
 	git_index *index, size_t n)
 {
