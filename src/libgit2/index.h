@@ -65,6 +65,10 @@ struct git_index_iterator {
 	size_t cur;
 };
 
+extern int git_index_iterator_new_testonly(
+	git_index_iterator **iterator_out, git_index *index);
+extern void git_index_iterator_free_testonly(git_index_iterator *it);
+
 struct git_index_conflict_iterator {
 	git_index *index;
 	size_t cur;

@@ -2090,6 +2090,22 @@ void git_index_iterator_free(git_index_iterator *it)
 	git__free(it);
 }
 
+int git_index_iterator_new_testonly(
+	git_index_iterator **iterator_out,
+	git_index *index)
+{
+	return git_index_iterator_new(iterator_out, index);
+}
+
+void git_index_iterator_free_testonly(git_index_iterator *it)
+{
+	if (it == NULL)
+		return;
+
+	git_index_snapshot_release(it->index);
+	git__free(it);
+}
+
 int git_index_conflict_iterator_new(
 	git_index_conflict_iterator **iterator_out,
 	git_index *index)
