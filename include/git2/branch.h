@@ -314,6 +314,23 @@ GIT_EXTERN(int) git_branch_remote_name(
  GIT_EXTERN(int) git_branch_upstream_remote(git_buf *buf, git_repository *repo, const char *refname);
 
 /**
+ * Retrieve the push remote and the transformed refname for a local branch.
+ *
+ * This looks up branch.<name>.pushRemote, falling back to remote.pushDefault.
+ *
+ * @param remote_out the resulting remote
+ * @param name_out the resulting refname
+ * @param repo the repository
+ * @param refname the full name of the branch
+ * @return 0 or an error code
+ */
+GIT_EXTERN(int) git_branch_push_remote(
+	git_remote **remote_out,
+	git_buf *name_out,
+	git_repository *repo,
+	const char *refname);
+
+/**
  * Retrieve the upstream merge of a local branch
  *
  * This will return the currently configured "branch.*.merge" for a given
