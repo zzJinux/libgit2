@@ -200,6 +200,21 @@ GIT_EXTERN(int) git_branch_name(
 		const git_reference *ref);
 
 /**
+ * Retrieve the upstream remote and the transformed refname for a local branch.
+ *
+ * @param remote_out the resulting remote
+ * @param name_out the resulting refname
+ * @param repo the repository
+ * @param refname the full name of the branch
+ * @return 0 or an error code
+ */
+GIT_EXTERN(int) git_branch_remote(
+	git_remote **remote_out,
+	git_buf *name_out,
+	git_repository *repo,
+	const char *refname);
+
+/**
  * Get the upstream of a branch
  *
  * Given a reference, this will return a new reference object corresponding

@@ -429,6 +429,25 @@ int git_branch__upstream_name(
 	git_repository *repo,
 	const char *refname)
 {
+	git_buf name_buf = GIT_BUF_INIT;
+	git_remote *remote = NULL;
+	int error;
+
+	if ((error = git_branch_remote(&remote, &name_buf, repo, refname)) < 0)
+		return error;
+
+	git_str_set(out, name_buf.ptr, name_buf.size);
+	git_remote_free(remote);
+	git_buf_dispose(&name_buf);
+	return 0;
+}
+
+int git_branch_remote(
+	git_remote **remote_out,
+	git_buf *name_out,
+	git_repository *repo,
+	const char *refname)
+{
 	git_str remote_name = GIT_STR_INIT;
 	git_str merge_name = GIT_STR_INIT;
 	git_str buf = GIT_STR_INIT;
@@ -437,14 +456,17 @@ int git_branch__upstream_name(
 	const git_refspec *refspec;
 	git_config *config;
 
-	GIT_ASSERT_ARG(out);
+	GIT_ASSERT_ARG(remote_out);
+	GIT_ASSERT_ARG(name_out);
 	GIT_ASSERT_ARG(repo);
 	GIT_ASSERT_ARG(refname);
+
+	git_buf_sanitize(name_out);
 
 	if (!git_reference__is_branch(refname))
 		return not_a_local_branch(refname);
 
-	if ((error = git_repository_config_snapshot(&config, repo)) < 0)
+	if ((error = git_repository_config(&config, repo)) < 0)
 		return error;
 
 	if ((error = retrieve_upstream_configuration(
@@ -479,7 +501,11 @@ int git_branch__upstream_name(
 			goto cleanup;
 	}
 
-	git_str_swap(out, &buf);
+	if ((error = git_buf_set(name_out, git_str_cstr(&buf), git_str_len(&buf))) < 0)
+		goto cleanup;
+
+	*remote_out = remote;
+	remote = NULL;
 
 cleanup:
 	git_config_free(config);

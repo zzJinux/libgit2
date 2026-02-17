@@ -273,8 +273,7 @@ static int config_file_iterator(
 	git_config_list *dupped = NULL, *config_list = NULL;
 	int error;
 
-	if ((error = config_file_refresh(backend)) < 0 ||
-	    (error = config_file_take_list(&config_list, b)) < 0 ||
+	if ((error = config_file_take_list(&config_list, b)) < 0 ||
 	    (error = git_config_list_dup(&dupped, config_list)) < 0 ||
 	    (error = git_config_list_iterator_new(iter, dupped)) < 0)
 		goto out;
@@ -345,9 +344,6 @@ static int config_file_get(
 	git_config_list *config_list = NULL;
 	git_config_list_entry *entry;
 	int error = 0;
-
-	if (!h->parent.readonly && ((error = config_file_refresh(cfg)) < 0))
-		return error;
 
 	if ((error = config_file_take_list(&config_list, h)) < 0)
 		return error;
@@ -513,6 +509,7 @@ int git_config_backend_from_file(git_config_backend **out, const char *path)
 	backend->parent.snapshot = config_file_snapshot;
 	backend->parent.lock = config_file_lock;
 	backend->parent.unlock = config_file_unlock;
+	backend->parent.refresh = config_file_refresh;
 	backend->parent.free = config_file_free;
 
 	*out = (git_config_backend *)backend;
